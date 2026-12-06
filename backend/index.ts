@@ -8,6 +8,12 @@ app.use(express.json());
 app.use(cors());
 
 const JWT_SECRET = process.env.JWT_SECRET!;
+// redis connection 
+import { createClient } from "redis";
+
+export const redis = createClient({ url: process.env.REDIS_URL!});
+redis.on("error", (err) => console.error("Redis error : connection failed!", err));
+await redis.connect();
 
 app.post("/signup", async (req, res) => {
     const { username, password } = req.body;
@@ -39,11 +45,35 @@ app.post("/signin", async (req, res) => {
 
 app.use(auth);
 
-app.post("/submission", (req, res) => {
-    const userId = res.locals.userId; // token se aaya, body se nahi
-    // yahan submission logic
-    return res.json({ message: `Submission received for user ${userId}` });
+app.post("/submission", async(req, res) => {
+    const userId = res.locals.userId; 
+    const {code,language} = req.body;
+    const submission = await prisma.orm.public.Submission.create({ userId, code, language });
+    await redis.lPush(`problems`,JSON.stringify({
+        submissionId:submission.id,
+        code,
+        language
+    }))
+    res.status(201).json({ submissionId: submission.id, status: submission.status });
 });
+// NOTE : this submission pick & process by the worker , then output will be show  
+app.get("/submission/:submissionId", async (req, res) => {
+    const userId = res.locals.userId;
+    const { submissionId } = req.params;
+
+    const submission = await prisma.orm.public.Submission.first({ id: submissionId });
+
+    if (!submission || submission.userId !== userId) {
+        return res.status(404).json({ error: "Submission not found" });
+    }
+
+    res.json({
+        submissionId: submission.id,
+        status: submission.status,
+        output: submission.output,
+    });
+});
+
 // this will protect only some routes jismeh yeh auth lga hoga as middleware
 // app.post("/submission", auth, handler);
 app.listen(3000, () => console.log("Server is running on port 3000"));
