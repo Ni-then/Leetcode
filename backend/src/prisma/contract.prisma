@@ -1,0 +1,26 @@
+// use prisma-8
+
+enum Status {
+  @@type("pg/text@1")
+  Processing
+  Success
+  Failure
+}
+
+model User {
+  id          Uuid         @id @onCreate(uuid())
+  username    String       @unique
+  password    String
+  dp          String?
+  submissions Submission[]
+}
+
+model Submission {
+  id       Uuid    @id @onCreate(uuid())
+  code     String
+  language String
+  status   Status  @default(Processing)
+  output   String?
+  userId   Uuid
+  user     User    @relation(fields: [userId], references: [id])
+}
