@@ -10,15 +10,22 @@
     "typecheck": "bun check"
   },
   "dependencies": {
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
+    "@uiw/react-codemirror": "^4.25.14",
+    "axios": "^1.22.0",
     "bun-plugin-tailwind": "^0.1.2",
+    "prettier": "^3.10.2",
     "react": "^19",
     "react-dom": "^19",
+    "react-router-dom": "^7.18.7",
     "tailwindcss": "^4.1.11"
   },
   "devDependencies": {
+    "@types/bun": "latest",
     "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@types/bun": "latest"
+    "@types/react-dom": "^19"
   },
   "peerDependencies": {
     "typescript": "^7"
